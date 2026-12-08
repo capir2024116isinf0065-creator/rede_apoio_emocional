@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Início | Rede de Apoio{% endblock %}
+{% block content %}
+<section class="hero">
+  <span class="etiqueta">VOCÊ NÃO ESTÁ SÓ</span>
+  <h1>Como você está se sentindo hoje?</h1>
+  <p>Às vezes, colocar em palavras o que sentimos é um primeiro passo. Escolha o sentimento que mais combina com o seu momento e receba uma mensagem de acolhimento.</p>
+</section>
+<section class="painel">
+  <h2>O que você está sentindo?</h2>
+  <form action="{{ url_for('acolhimento') }}" method="post">
+    <div class="sentimentos">
+      {% for sentimento in sentimentos.keys() %}
+      <label class="opcao">
+        <input type="radio" name="sentimento" value="{{ sentimento }}" required>
+        <span>{{ sentimento|capitalize }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    <button class="botao" type="submit">Receber uma mensagem de apoio</button>
+  </form>
+</section>
+<section class="duas-colunas">
+  <article class="cartao">
+    <div class="icone">💬</div><h2>Espaço de desabafo</h2>
+    <p>Escreva o que está sentindo em um espaço anônimo. As mensagens ficam disponíveis apenas durante a sessão.</p>
+    <a class="botao secundario" href="{{ url_for('chat') }}">Acessar o espaço</a>
+  </article>
+  <article class="cartao">
+    <div class="icone">🌱</div><h2>Um passo de cada vez</h2>
+    <p>Não existe sentimento errado. Respeite seu tempo e, se precisar, procure alguém de confiança.</p>
+    <a class="link" href="{{ url_for('sobre') }}">Conheça o projeto →</a>
+  </article>
+</section>
+<p class="nota">Este projeto oferece acolhimento inicial e não substitui acompanhamento psicológico ou atendimento de emergência.</p>
+{% endblock %}

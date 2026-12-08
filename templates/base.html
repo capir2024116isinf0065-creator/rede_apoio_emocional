@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Rede de Apoio{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="{{ url_for('inicio') }}">♡ Rede de Apoio</a>
+  <nav><a href="{{ url_for('inicio') }}">Início</a><a href="{{ url_for('chat') }}">Espaço de desabafo</a><a href="{{ url_for('sobre') }}">Sobre</a></nav>
+</header>
+<main class="container">
+  {% with avisos = get_flashed_messages(with_categories=true) %}
+    {% if avisos %}
+      {% for categoria, aviso in avisos %}
+        <div class="aviso {{ categoria }}">{{ aviso }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Um espaço de acolhimento. Você merece ser ouvido(a).</footer>
+</body>
+</html>

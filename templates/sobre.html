@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sobre o projeto{% endblock %}
+{% block content %}
+<section class="hero">
+  <span class="etiqueta">SOBRE O PROJETO</span>
+  <h1>Rede Anônima de Apoio Emocional</h1>
+  <p>Um protótipo acadêmico criado para oferecer um primeiro espaço de acolhimento a estudantes.</p>
+</section>
+<section class="painel">
+  <h2>O que o sistema faz?</h2>
+  <ul class="lista">
+    <li>Cria um identificador temporário sem solicitar nome, e-mail ou matrícula.</li>
+    <li>Permite registrar mensagens em uma sala anônima.</li>
+    <li>Bloqueia uma pequena lista demonstrativa de termos ofensivos.</li>
+    <li>Identifica expressões associadas a risco e apresenta orientação para buscar ajuda.</li>
+    <li>Apaga o histórico da sala quando a sessão é encerrada.</li>
+    <li>Oferece mensagens reconfortantes conforme o sentimento selecionado.</li>
+  </ul>
+  <div class="aviso alerta">Atenção: este é um MVP educacional. O filtro de palavras é básico e pode falhar. Não é um serviço monitorado, terapia ou atendimento de emergência. Em situação de risco, procure imediatamente um adulto de confiança ou serviço de emergência. O CVV atende gratuitamente pelo 188, 24 horas, e em <a href="https://cvv.org.br/" target="_blank" rel="noopener">cvv.org.br</a>.</div>
+</section>
+{% endblock %}

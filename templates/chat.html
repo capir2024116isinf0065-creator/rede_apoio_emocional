@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Conversa anônima em tempo real{% endblock %}
+{% block content %}
+<section class="chat-cabecalho">
+  <span class="etiqueta">CONEXÃO ANÔNIMA</span>
+  <h1>Converse com alguém</h1>
+  <p>Escolha como deseja participar. O sistema conecta automaticamente duas pessoas: um estudante e um ouvinte.</p>
+</section>
+
+<section class="painel">
+  <div id="selecao-papel">
+    <h2>Como você quer participar?</h2>
+    <div class="duas-colunas papeis">
+      <button class="cartao papel-btn" data-papel="estudante" type="button">
+        <div class="icone">💬</div><h2>Quero conversar</h2>
+        <p>Estou precisando desabafar e receber acolhimento.</p>
+      </button>
+      <button class="cartao papel-btn" data-papel="ouvinte" type="button">
+        <div class="icone">💚</div><h2>Quero ouvir</h2>
+        <p>Estou disponível para ouvir e acolher outra pessoa.</p>
+      </button>
+    </div>
+  </div>
+
+  <div id="status-area" class="status-area" hidden>
+    <div class="spinner" id="spinner"></div>
+    <h2 id="status-titulo">Conectando...</h2>
+    <p id="status-texto">Aguarde enquanto procuramos alguém disponível.</p>
+    <button id="cancelar-fila" class="botao secundario" type="button">Cancelar / voltar</button>
+  </div>
+
+  <div id="conversa-area" hidden>
+    <div class="conversa-topo">
+      <div><span class="etiqueta">VOCÊ ESTÁ CONECTADO(A)</span><h2 id="nome-parceiro">Participante anônimo</h2></div>
+      <span class="online"><i></i> ao vivo</span>
+    </div>
+    <div id="historico" class="historico-chat" aria-live="polite">
+      <p class="vazio">Conexão estabelecida! Comece a conversa com respeito e empatia.</p>
+    </div>
+    <form id="form-mensagem" class="form-chat">
+      <label for="texto-mensagem">Sua mensagem</label>
+      <textarea id="texto-mensagem" rows="3" maxlength="1000" placeholder="Escreva sua mensagem..." required></textarea>
+      <button class="botao" type="submit">Enviar mensagem</button>
+    </form>
+    <button id="encerrar-conversa" class="botao perigo" type="button">Encerrar conversa</button>
+  </div>
+  <div id="feedback" class="feedback" role="status"></div>
+</section>
+<p class="nota">Não compartilhe nome, endereço, telefone ou outros dados pessoais. Este protótipo não é monitorado e não substitui ajuda profissional. Em risco imediato, procure um adulto de confiança ou serviço de emergência. CVV: 188 (24 horas) ou <a href="https://cvv.org.br/" target="_blank" rel="noopener">cvv.org.br</a>.</p>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+(() => {
+  const socket = io();
+  const selecao = document.getElementById("selecao-papel");
+  const statusArea = document.getElementById("status-area");
+  const conversaArea = document.getElementById("conversa-area");
+  const statusTitulo = document.getElementById("status-titulo");
+  const statusTexto = document.getElementById("status-texto");
+  const historico = document.getElementById("historico");
+  const feedback = document.getElementById("feedback");
+  let salaAtual = null;
+  let papelAtual = null;
+
+  function mostrarFeedback(texto, tipo="") {
+    feedback.textContent = texto;
+    feedback.className = "feedback " + tipo;
+  }
+  function adicionarMensagem(autor, mensagem, horario, minha=false) {
+    const vazio = historico.querySelector(".vazio");
+    if (vazio) vazio.remove();
+    const item = document.createElement("article");
+    item.className = "balao " + (minha ? "minha" : "outra");
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = autor + " · " + horario;
+    const texto = document.createElement("p");
+    texto.textContent = mensagem;
+    item.append(meta, texto);
+    historico.appendChild(item);
+    historico.scrollTop = historico.scrollHeight;
+  }
+
+  document.querySelectorAll(".papel-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      papelAtual = btn.dataset.papel;
+      selecao.hidden = true;
+      statusArea.hidden = false;
+      conversaArea.hidden = true;
+      statusTitulo.textContent = "Procurando uma pessoa...";
+      statusTexto.textContent = "Você entrou na fila anônima. Assim que alguém escolher o papel complementar, a conversa começará automaticamente.";
+      mostrarFeedback("");
+      socket.emit("entrar_fila", {papel: papelAtual});
+    });
+  });
+
+  socket.on("aguardando", data => {
+    statusTitulo.textContent = "Aguardando pareamento";
+    statusTexto.textContent = data.mensagem;
+  });
+
+  socket.on("pareado", data => {
+    salaAtual = data.sala;
+    statusArea.hidden = true;
+    selecao.hidden = true;
+    conversaArea.hidden = false;
+    document.getElementById("nome-parceiro").textContent = data.parceiro;
+    historico.innerHTML = "";
+    const aviso = document.createElement("p");
+    aviso.className = "vazio";
+    aviso.textContent = "Vocês estão conectados! Esta conversa acontece em tempo real.";
+    historico.appendChild(aviso);
+    document.getElementById("texto-mensagem").focus();
+    mostrarFeedback("Pareamento realizado com sucesso!", "sucesso");
+  });
+
+  socket.on("nova_mensagem", data => {
+    // A mensagem do próprio usuário já é exibida imediatamente no envio.
+    if (data.sid !== socket.id) {
+      adicionarMensagem(data.autor, data.mensagem, data.horario, false);
+    }
+  });
+
+  socket.on("erro_chat", data => mostrarFeedback(data.mensagem, "erro"));
+  socket.on("alerta_risco", data => mostrarFeedback(data.mensagem, "alerta"));
+
+  socket.on("parceiro_saiu", data => {
+    salaAtual = null;
+    conversaArea.hidden = true;
+    statusArea.hidden = false;
+    statusTitulo.textContent = "Conversa encerrada";
+    statusTexto.textContent = data.mensagem;
+    document.getElementById("cancelar-fila").textContent = "Voltar ao início do chat";
+  });
+
+  document.getElementById("form-mensagem").addEventListener("submit", event => {
+    event.preventDefault();
+    const campo = document.getElementById("texto-mensagem");
+    const mensagem = campo.value.trim();
+    if (!mensagem || !salaAtual) return;
+    socket.emit("enviar_mensagem", {sala: salaAtual, mensagem});
+    adicionarMensagem("Você", mensagem, new Date().toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}), true);
+    campo.value = "";
+    campo.focus();
+  });
+
+  function voltar() {
+    if (salaAtual) socket.emit("sair_conversa", {sala: salaAtual});
+    salaAtual = null;
+    socket.disconnect();
+    socket.connect();
+    conversaArea.hidden = true;
+    statusArea.hidden = true;
+    selecao.hidden = false;
+    mostrarFeedback("");
+    document.getElementById("cancelar-fila").textContent = "Cancelar / voltar";
+  }
+  document.getElementById("cancelar-fila").addEventListener("click", voltar);
+  document.getElementById("encerrar-conversa").addEventListener("click", () => {
+    if (salaAtual) socket.emit("sair_conversa", {sala: salaAtual});
+    salaAtual = null;
+    conversaArea.hidden = true;
+    statusArea.hidden = false;
+    statusTitulo.textContent = "Conversa encerrada";
+    statusTexto.textContent = "A conversa foi encerrada. Você pode voltar e iniciar um novo pareamento.";
+    document.getElementById("cancelar-fila").textContent = "Voltar ao início do chat";
+  });
+})();
+</script>
+{% endblock %}

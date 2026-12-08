@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Mensagem de acolhimento{% endblock %}
+{% block content %}
+<section class="mensagem-area">
+  <div class="icone grande">💚</div>
+  <span class="etiqueta">UMA MENSAGEM PARA VOCÊ</span>
+  <h1>Você selecionou: {{ sentimento }}</h1>
+  <blockquote>{{ mensagem }}</blockquote>
+  <p>Se esse sentimento estiver muito intenso ou persistente, conversar com alguém de confiança ou buscar apoio profissional pode ajudar.</p>
+  <div class="acoes">
+    <a class="botao" href="{{ url_for('inicio') }}">Voltar ao início</a>
+    <a class="botao secundario" href="{{ url_for('chat') }}">Quero desabafar</a>
+  </div>
+</section>
+{% endblock %}
